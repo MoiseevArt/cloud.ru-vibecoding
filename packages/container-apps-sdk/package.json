@@ -1,0 +1,13 @@
+{
+	"name": "@cloud.ru-vibecoding/container-apps-sdk",
+	"type": "module",
+	"exports": "./src/index.ts",
+	"scripts": {
+		"gen": "openapi-ts -i ./openapi.yaml -o ./src/gen",
+		"fetch-spec": "wget https://cloud.ru/docs/api/cdn/container-apps-evolution/ug/_specs/openapi.yaml"
+	},
+	"dependencies": {
+		"@hey-api/openapi-ts": "^0.88.2",
+		"zod": "^4.1.13"
+	}
+}

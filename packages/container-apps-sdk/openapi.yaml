@@ -1,0 +1,1122 @@
+openapi: 3.0.3
+info:
+  title: Cloud.ru Container Apps OpenAPI 3.0
+  description: |-
+    [Документация Container Apps](https://cloud.ru/docs/container-apps-evolution/ug/index.html).
+
+    При каждом запросе к сервису в query необходимо передавать [идентификатор проекта](https://cloud.ru/docs/container-apps-evolution/ug/topics/api-ref__project-id).
+    
+    Для аутентификации в заголовке Authorization используйте [токен](https://cloud.ru/docs/container-apps-evolution/ug/topics/api-ref__authentication).
+  version: '3.0'
+servers:
+    - url: https://containers.api.cloud.ru
+paths:
+    /v2/containers:
+        get:
+            tags:
+                - ContainerService
+            description: Получить список доступных контейнеров
+            operationId: ContainerService_List
+            parameters:
+                - name: projectId
+                  in: query
+                  schema:
+                    description: Идентификатор проекта (UUID) в Cloud.ru.
+                    type: string
+                - name: pageSize
+                  in: query
+                  schema:
+                    description: Количество записей на странице с результатами. 
+                    type: string
+                - name: pageToken
+                  in: query
+                  schema:
+                    description: Идентификатор запрашиваемой страницы с результатами.
+                    type: string
+                - name: filter
+                  in: query
+                  schema:
+                    type: string
+                - name: orderBy
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListContainersResponse'
+            security:
+                - IAM: []
+        post:
+            tags:
+                - ContainerService
+            description: Создание и запуск контейнера
+            operationId: ContainerService_Create
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/CreateContainerRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AsyncOperation'
+            security:
+                - IAM: []
+    /v2/containers/{id}/operations:
+        get:
+            tags:
+                - ContainerService
+            description: Получение списка операций с контейнером по container_id
+            operationId: ContainerService_ListOperations
+            parameters:
+                - name: id
+                  in: path
+                  description: Идентификатор контейнера.
+                  required: true
+                  schema:
+                    type: string
+                - name: pageSize
+                  description: Количество записей на странице с результатами. 
+                  in: query
+                  schema:
+                    type: string
+                - name: pageToken
+                  description: Идентификатор запрашиваемой страницы с результатами.
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/RevisionListResponse'
+            security:
+                - IAM: []
+    /v2/containers/{name}:
+        get:
+            tags:
+                - ContainerService
+            description: Получение информации о контейнере по названию
+            operationId: ContainerService_Get
+            parameters:
+                - name: name
+                  description: Название контейнера
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: projectId
+                  description: Идентификатор проекта (UUID) в Cloud.ru.
+                  required: true
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ContainerResponse'
+            security:
+                - IAM: []
+        delete:
+            tags:
+                - ContainerService
+            description: Удаление контейнера
+            operationId: ContainerService_Delete
+            parameters:
+                - name: name
+                  in: path
+                  required: true
+                  description: Название контейнера.
+                  schema:
+                    type: string
+                - name: projectId
+                  required: true
+                  description: Идентификатор проекта (UUID) в Cloud.ru.
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AsyncOperation'
+            security:
+                - IAM: []
+        patch:
+            tags:
+                - ContainerService
+            description: Обновление и публикация новой версии контейнера
+            operationId: ContainerService_Patch
+            parameters:
+                - name: name
+                  description: Название контейнера.
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/PatchContainerRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AsyncOperation'
+            security:
+                - IAM: []
+    /v2/containers/{name}/logs:
+        get:
+            tags:
+                - ContainerService
+            description: Получение пользовательских логов контейнера по названию и project_id
+            operationId: ContainerService_ListLogs
+            parameters:
+                - name: name
+                  description: Название контейнера
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: projectId
+                  required: true
+                  description: Идентификатор проекта (UUID) в Cloud.ru.
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListContainerLogsResponse'
+            security:
+                - IAM: []
+    /v2/containers/{name}:start:
+        post:
+            tags:
+                - ContainerService
+            description: Запуск контейнера по названию и project_id
+            operationId: ContainerService_Start
+            parameters:
+                - name: name
+                  description: Название контейнера.
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: projectId
+                  required: true
+                  description: Идентификатор проекта (UUID) в Cloud.ru.
+                  in: query
+                  schema:
+                    type: string        
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AsyncOperation'
+            security:
+                - IAM: []
+    /v2/containers/{name}:stop:
+        post:
+            tags:
+                - ContainerService
+            description: Остановка контейнера по названию и project_id
+            operationId: ContainerService_Stop
+            parameters:
+                - name: name
+                  description: Название контейнера.
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: projectId
+                  required: true
+                  description: Идентификатор проекта (UUID) в Cloud.ru.
+                  in: query
+                  schema:
+                    type: string    
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/AsyncOperation'
+            security:
+                - IAM: []
+    /v2/containers/{name}/systemLogs:
+        get:
+            tags:
+                - ContainerService
+            description: Получение системных логов контейнера по названию и project_id
+            operationId: ContainerService_ListSystemLogs
+            parameters:
+                - name: name
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: projectId
+                  required: true
+                  description: Идентификатор проекта (UUID) в Cloud.ru.
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListContainerSystemLogsResponse'
+            security:
+                - IAM: []
+    /v2/containers/{name}/testCall:
+        post:
+            tags:
+                - ContainerService
+            description: Тестовый HTTP-вызов контейнера по названию и project_id
+            operationId: ContainerService_TestCall
+            parameters:
+                - name: name
+                  description: Название контейнера
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: projectId
+                  required: true
+                  description: Идентификатор проекта (UUID) в Cloud.ru.
+                  in: query
+                  schema:
+                    type: string
+                - name: method
+                  in: query
+                  schema:
+                    type: string
+                - name: path
+                  in: query
+                  schema:
+                    type: string
+                - name: body
+                  in: query
+                  schema:
+                    type: string
+                - name: isBase64Encoded
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/TestCallResponse'
+            security:
+                - IAM: []                      
+components:
+    schemas:
+        AccessSettings:
+            type: object
+            properties:
+                enableAuth:
+                    type: boolean
+            description: Включение авторизации для ContainerApp
+        AdditionalPortMappingRequest:
+            type: object
+            properties:
+                protocol:
+                    example: http
+                    title: Протокол маппинга порта
+                    type: string
+                targetPort:
+                    example: 8080
+                    title: Открываемый порт
+                    type: number
+                    format: uint32
+        AdditionalPortMappingResponse:
+            type: object
+            properties:
+                protocol:
+                    example: http
+                    title: Протокол маппинга порта
+                    type: string
+                targetPort:
+                    example: 8080
+                    title: Открываемый порт
+                    type: number
+                    format: uint32
+                url:
+                    example: my-app-8080.forwarded.containers.cloud.ru
+                    title: URL-адрес для доступа
+                    type: string            
+        AsyncOperation:
+            type: object
+            properties:
+                id:
+                    example: 00000000-0000-0000-0000-000000000001
+                    title: Operation ID (UUID)
+                    type: string
+                    description: Идентификатор операции.
+                resourceName:
+                    example: urn:cloud:container_apps::{project_id}:container_app
+                    title: Resource name
+                    type: string
+                    description: |-
+                        Информация о ресурсе, над которым производится операция.
+                        Строится следующим образом: urn:cloud:SERVICE:ZONE_OPT:PROJECT_OPT:RESOURCE_TYPE_OPT.
+                        Пример: urn:cloud:containerapps::54295782-7aef-43e6-b33b-c9735938677a:container_app
+                resourceId:
+                    example: 00000000-0000-0000-0000-000000000002
+                    title: Resource ID
+                    type: string
+                    description: |-
+                        Уникальный идентификатор ресурса, над которым выполняется операция.
+                         Пример: 54295782-7aef-43e6-b33b-c9735938677a
+                createdAt:
+                    type: string
+                    format: date-time
+                updatedAt:
+                    type: string
+                    format: date-time
+                done:
+                    example: true
+                    title: 'Operation completion flag: false if operation is still in process.'
+                    type: boolean
+                    description: |-
+                        Флаг завершенности операции.
+                         Если значение `false`, то операция в процессе выполнения.
+                         Если значение `true`, то операция завершена и поле `error` может быть заполнено.
+                description:
+                    example: Описание операции
+                    title: Описание операции
+                    type: string
+                    description: Описание операции. От 0 до 255 символов.
+                error:
+                    $ref: '#/components/schemas/Status'
+        AutoDeployments:
+            type: object
+            properties:
+                enabled:
+                    example: true
+                    title: enable auto deployment feature
+                    type: boolean
+                pattern:
+                    example: latest
+                    title: image tag pattern
+                    type: string
+        Container:
+            type: object
+            properties:
+                name:
+                    example: my-container-app
+                    title: container name
+                    type: string
+                image:
+                    example: helloworld.cr.cloud.ru/react-hello-world:latest
+                    title: container image uri
+                    type: string
+                resources:
+                    $ref: '#/components/schemas/ContainerResources'
+                containerPort:
+                    example: 8000
+                    title: container port
+                    type: number
+                    format: uint32
+                env:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ContainerEnv'
+                command:
+                    type: array
+                    items:
+                        type: string
+                args:
+                    type: array
+                    items:
+                        type: string
+                volumeMounts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/VolumeMount'
+                livenessProbe:
+                    $ref: '#/components/schemas/ContainerLivenessProbe'
+                readinessProbe:
+                    $ref: '#/components/schemas/ContainerReadinessProbe'
+        ContainerConfigurationResponse:
+            type: object
+            properties:
+                ingress:
+                    $ref: '#/components/schemas/ContainerIngress'
+                autoDeployments:
+                    $ref: '#/components/schemas/AutoDeployments'
+                privileged:
+                    example: true
+                    title: enable privileged mode for container
+                    type: boolean
+                ssh:
+                    $ref: '#/components/schemas/SSH'
+        ContainerEnv:
+            type: object
+            properties:
+                name:
+                    example: MY_ENV_VAR
+                    title: variable name
+                    type: string
+                value:
+                    example: value
+                    title: variable value
+                    type: string
+                type:
+                    example: secret
+                    title: 'optional variable type: ''secret'' if secret'
+                    type: string
+        ContainerExecProbe:
+            type: object
+            properties:
+                command:
+                    type: array
+                    items:
+                        type: string
+        ContainerHttpProbe:
+            type: object
+            properties:
+                host:
+                    type: string
+                path:
+                    type: string
+                scheme:
+                    type: string
+                port:
+                    example: 8000
+                    title: container port
+                    type: number
+                    format: int32
+                httpHeaders:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ContainerProbeHttpHeaders'
+        ContainerIngress:
+            type: object
+            properties:
+                publiclyAccessible:
+                    example: true
+                    title: enable public URL for container
+                    type: boolean
+                corsPolicy:
+                    $ref: '#/components/schemas/CorsPolicy'
+                publicUri:
+                    readOnly: true
+                    type: string
+                internalUri:
+                    readOnly: true
+                    type: string
+                additionalPortMappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AdditionalPortMappingResponse'
+                accessSettings:
+                    $ref: '#/components/schemas/AccessSettings'
+            description:              
+        ContainerLivenessProbe:
+            type: object
+            properties:
+                httpProbe:
+                    $ref: '#/components/schemas/ContainerHttpProbe'
+                execProbe:
+                    $ref: '#/components/schemas/ContainerExecProbe'
+                initialDelaySeconds:
+                    type: integer
+                    format: int32
+                periodSeconds:
+                    type: integer
+                    format: int32
+                timeoutSeconds:
+                    type: integer
+                    format: int32
+                failureThreshold:
+                    type: integer
+                    format: int32
+        ContainerLog:
+            type: object
+            properties:
+                timestamp:
+                    description: Дата и время
+                    type: string
+                    format: date-time
+                message:
+                    description: Запись лога
+                    type: string
+                versionId:
+                    description: Идентификатор версии
+                    type: string
+                podName:
+                    description: Название пода
+                    type: string
+                level:
+                    description: Уровень логирования
+                    type: string
+                containerName:
+                    description: Название контейнера
+                    type: string            
+        ContainerProbeHttpHeaders:
+            type: object
+            properties:
+                name:
+                    type: string
+                value:
+                    type: string
+        ContainerReadinessProbe:
+            type: object
+            properties:
+                httpProbe:
+                    $ref: '#/components/schemas/ContainerHttpProbe'
+                execProbe:
+                    $ref: '#/components/schemas/ContainerExecProbe'
+                initialDelaySeconds:
+                    type: integer
+                    format: int32
+                periodSeconds:
+                    type: integer
+                    format: int32
+                timeoutSeconds:
+                    type: integer
+                    format: int32
+                successThreshold:
+                    type: integer
+                    format: int32
+                failureThreshold:
+                    type: integer
+                    format: int32
+        ContainerResources:
+            type: object
+            properties:
+                cpu:
+                    example: 0.1
+                    title: CPU request
+                    type: string
+                memory:
+                    example: 256Mi
+                    title: memory request
+                    type: string
+                gpu:
+                    $ref: '#/components/schemas/ContainerResourcesGPU'
+        ContainerResourcesGPU:
+            type: object
+            properties:
+                count:
+                    example: 0
+                    title: GPU request
+                    type: integer
+                    format: uint32
+                sku:
+                    example: gpu_a100
+                    title: GPU type
+                    type: string
+        ContainerResponse:
+            type: object
+            properties:
+                projectId:
+                    type: string
+                    description: Идентификатор проекта (UUID) в Cloud.ru.
+                id:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                status:
+                    type: string
+                createdAt:
+                    type: string
+                createdBy:
+                    type: string
+                updatedAt:
+                    type: string
+                updatedBy:
+                    type: string
+                configuration:
+                    $ref: '#/components/schemas/ContainerConfigurationResponse'
+                template:
+                    $ref: '#/components/schemas/ContainerTemplate'
+        ContainerRevision:
+            type: object
+            properties:
+                id:
+                    type: string
+                serverlessId:
+                    type: string
+                name:
+                    type: string
+                createdAt:
+                    type: string
+                createdBy:
+                    type: string
+                status:
+                    type: string
+                statusReason:
+                    type: string
+                projectId:
+                    type: string
+                    description: Идентификатор проекта (UUID) в Cloud.ru.
+                serverlessName:
+                    type: string
+                description:
+                    type: string
+                configuration:
+                    $ref: '#/components/schemas/ContainerConfigurationResponse'
+                template:
+                    $ref: '#/components/schemas/ContainerTemplate'            
+        ContainerScaling:
+            type: object
+            properties:
+                minInstanceCount:
+                    example: 0
+                    title: minimum instance count
+                    type: integer
+                    format: uint32
+                maxInstanceCount:
+                    example: 1
+                    title: maximum instance count
+                    type: integer
+                    format: uint32
+                rule:
+                    $ref: '#/components/schemas/ContainerScalingRule'
+        ContainerScalingRule:
+            type: object
+            properties:
+                type:
+                    example: concurrency
+                    title: scaling type
+                    type: string
+                value:
+                    example: {"soft": 100, "hard": 0}
+                    title: scaling settings
+                    type: string
+                    additionalProperties:
+                        type: integer
+                        format: uint32
+        ContainerSystemLog:
+            type: object
+            properties:
+                productInstanceId:
+                    type: string
+                serverlessId:
+                    type: string
+                revisionName:
+                    type: string
+                replicaName:
+                    type: string
+                eventType:
+                    type: string
+                component:
+                    type: string
+                reason:
+                    type: string
+                message:
+                    type: string
+                firstTimestamp:
+                    type: string
+                    format: date-time
+                lastTimestamp:
+                    type: string
+                    format: date-time                
+        ContainerTemplate:
+            type: object
+            properties:
+                timeout:
+                    example: 30s
+                    title: http request timeout in seconds
+                    type: string
+                idleTimeout:
+                    example: 60s
+                    title: container idle timeout in seconds
+                    type: string
+                protocol:
+                    example: http_1
+                    title: protocol
+                    type: string
+                scaling:
+                    $ref: '#/components/schemas/ContainerScaling'
+                containers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Container'
+                initContainers:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/InitContainer'
+                volumes:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Volume'
+            description: Начало шаблона
+        CorsPolicy:
+            type: object
+            properties:
+                enabled:
+                    type: boolean
+                allowCredentials:
+                    type: boolean
+                allowedOrigins:
+                    type: array
+                    items:
+                        type: string
+        CreateContainerConfiguration:
+            type: object
+            properties:
+                ingress:
+                    $ref: '#/components/schemas/CreateContainerIngress'
+                autoDeployments:
+                    $ref: '#/components/schemas/AutoDeployments'
+                privileged:
+                    example: true
+                    title: enable privileged mode for container
+                    type: boolean
+            description: Начало конфигурации
+        CreateContainerIngress:
+            type: object
+            properties:
+                publiclyAccessible:
+                    example: true
+                    title: enable public URL for container
+                    type: boolean
+                corsPolicy:
+                    $ref: '#/components/schemas/CorsPolicy'
+                additionalPortMappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AdditionalPortMappingRequest'
+        CreateContainerRequest:
+            type: object
+            properties:
+                projectId:
+                    description: Идентификатор проекта (UUID) в Cloud.ru.
+                    type: string
+                name:
+                    type: string
+                    description: Название контейнера.
+                description:
+                    type: string
+                    description: Описание контейнера.
+                configuration:
+                    $ref: '#/components/schemas/CreateContainerConfiguration'
+                template:
+                    $ref: '#/components/schemas/ContainerTemplate'
+        GoogleProtobufAny:
+            type: object
+            properties:
+                '@type':
+                    type: string
+                    description: Тип сериализованного представления сообщения. 
+            additionalProperties: true
+            description: Содержит сериализованное представление случайного сообщения, а также тип этого сообщения.
+        InitContainer:
+            type: object
+            properties:
+                name:
+                    type: string
+                image:
+                    type: string
+                resources:
+                    $ref: '#/components/schemas/InitContainerResources'
+                volumeMounts:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/VolumeMount'
+                env:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ContainerEnv'
+                command:
+                    type: array
+                    items:
+                        type: string
+                args:
+                    type: array
+                    items:
+                        type: string
+        InitContainerResources:
+            type: object
+            properties:
+                cpu:
+                    type: string
+                memory:
+                    type: string
+        ListContainerLogsResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ContainerLog'            
+        ListContainerOperationsResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AsyncOperation'
+                nextPageToken:
+                    example: bGltaXQ9MTAmb2Zmc2V0PTEwJm9yZGVyX2J5PS1jcmVhdGVkX2F0Cg==
+                    title:  Токен для перехода на следующую страницу
+                    type: string
+                total:
+                    type: string
+        ListContainerSystemLogsResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ContainerSystemLog'
+        ListContainersResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/ContainerResponse'
+                total:
+                    example: 10
+                    title: общее число контейнеров
+                    type: number
+                nextPageToken:
+                    example: bGltaXQ9MTAmb2Zmc2V0PTEwJm9yZGVyX2J5PS1jcmVhdGVkX2F0Cg==
+                    title: токен для перехода на следующую страницу
+                    type: string            
+        PatchContainerConfiguration:
+            type: object
+            properties:
+                ingress:
+                    $ref: '#/components/schemas/PatchContainerIngress'
+                autoDeployments:
+                    $ref: '#/components/schemas/AutoDeployments'
+        PatchContainerIngress:
+            type: object
+            properties:
+                publiclyAccessible:
+                    example: true
+                    title: enable public URL for container
+                    type: boolean
+                corsPolicy:
+                    $ref: '#/components/schemas/CorsPolicy'
+                additionalPortMappings:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/AdditionalPortMappingRequest'
+        PatchContainerRequest:
+            type: object
+            properties:
+                projectId:
+                    description: Идентификатор проекта (UUID) в Cloud.ru.
+                    type: string
+                name:
+                    type: string
+                    description: Название контейнера.
+                description:
+                    type: string
+                    description: Описание контейнера.
+                configuration:
+                    $ref: '#/components/schemas/PatchContainerConfiguration'
+                template:
+                    $ref: '#/components/schemas/ContainerTemplate'
+        RevisionListResponse:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/RevisionResponse'
+                total:
+                    example: 10
+                    title: total revisions count
+                    type: number
+                nextPageToken:
+                    example: bGltaXQ9MTAmb2Zmc2V0PTEwJm9yZGVyX2J5PS1jcmVhdGVkX2F0Cg==
+                    title: string token to get next page
+                    type: string
+        RevisionResponse:
+            type: object
+            properties:
+                id:
+                    example: 00000000-0000-0000-0000-000000000001
+                    title: revision id
+                    type: string
+                name:
+                    example: revision-00001
+                    title: revision name
+                    type: string
+                status:
+                    example: running
+                    title: revision status
+                    type: string
+                createdAt:
+                    type: string
+                createdBy:
+                    type: string            
+        StartRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                projectId:
+                    description: Идентификатор проекта (UUID) в Сloud.ru.
+                    type: string
+        SSH:
+            type: object
+            properties:
+                isEnabled:
+                    example: true
+                    title: enable SSH access
+                    type: boolean
+                user:
+                    example: jovyan
+                    title: user for SSH connection
+                    type: string
+                port:
+                    example: 2222
+                    title: SSH connection port
+                    type: number
+                    format: int32
+                volumeMount:
+                    example: /etc/ssh/authorized_keys
+                    title: Path to ssh public keys
+                    type: string
+            description: Configuration start            
+        Status:
+            type: object
+            properties:
+                code:
+                    type: integer
+                    description: Код статуса в формате enum для [google.rpc.Code][google.rpc.Code].
+                    format: int32
+                message:
+                    type: string
+                    description: Сообщение для разработчика на английском. Сообщение должно быть локализовано и отправлено в поле [google.rpc.Status.details][google.rpc.Status.details] или локализовано для каждого клиента в отдельности.
+                details:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/GoogleProtobufAny'
+                    description: Список сообщений с деталями ошибки. Существует стандартный набор типов сообщений для API.
+            description: 'The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors).'
+        StopRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                projectId:
+                    description: Идентификатор проекта (UUID) в Cloud.ru.
+                    type: string
+        TestCallRequest:
+            type: object
+            properties:
+                name:
+                    type: string
+                projectId:
+                    description: Идентификатор проекта (UUID) в Cloud.ru.
+                    type: string
+                method:
+                    type: string
+                path:
+                    type: string
+                headers:
+                    type: object
+                    additionalProperties:
+                        type: string
+                queryStringParams:
+                    type: object
+                    additionalProperties:
+                        type: string
+                body:
+                    type: string
+                isBase64Encoded:
+                    type: boolean
+        TestCallResponse:
+            type: object
+            properties:
+                statusCode:
+                    type: integer
+                    format: int32
+                headers:
+                    type: object
+                    additionalProperties:
+                        type: string
+                body:
+                    type: string
+                isBase64Encoded:
+                    type: boolean            
+        Volume:
+            type: object
+            properties:
+                name:
+                    example: volume-name-1
+                    title: volume name must meet RFC1035 + max length = 20
+                    type: string
+                type:
+                    example: s3
+                    title: volume type
+                    type: string
+                volumeAttributes:
+                    example: {"bucketName": "bucket-name-1", "entrypoint": "https://s3.cloud.ru", "tenantId": "tenant-id-1", "region": "ru-central-1"}
+                    title: volume attributes
+                    type: string
+                    additionalProperties:
+                        type: string
+        VolumeMount:
+            type: object
+            properties:
+                name:
+                    type: string
+                mountPath:
+                    example: /data
+                    title: path in container to mount volume
+                    type: string
+                subPath:
+                    example: /data
+                    title: path in volume to mount to container (optional)
+                    type: string
+                readOnly:
+                    type: boolean
+    parameters:
+        projectId:
+            name: projectId
+            in: query
+            description: Идентификатор проекта (UUID) в Cloud.ru.
+            required: true
+            schema:
+                type: string
+    securitySchemes:
+        IAM:
+            type: apiKey
+            description: 'Введите токен с префиксом `Bearer: `, например `Bearer: abcde12345`'
+            name: Authorization
+            in: header
+tags:
+    - name: ContainerService 
+      description: Управление контейнерами Container Apps.

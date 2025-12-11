@@ -1,0 +1,14 @@
+{
+	"name": "@cloud.ru-vibecoding/agent",
+	"type": "module",
+	"scripts": {
+		"build": "node ./build.ts"
+	},
+	"dependencies": {
+		"@a2a-js/sdk": "^0.3.5",
+		"@opencode-ai/plugin": "^1.0.143",
+		"@opencode-ai/sdk": "^1.0.141",
+		"tar": "^7.5.2",
+		"undici": "^7.16.0"
+	}
+}

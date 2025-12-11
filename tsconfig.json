@@ -1,0 +1,33 @@
+{
+	"compilerOptions": {
+		"allowUnreachableCode": false,
+		"allowUnusedLabels": false,
+		"exactOptionalPropertyTypes": true,
+		"noImplicitOverride": true,
+		"noImplicitReturns": true,
+		"noUncheckedIndexedAccess": true,
+		"strict": true,
+
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"resolveJsonModule": true,
+		"types": ["node"],
+
+		"noEmit": true,
+
+		"verbatimModuleSyntax": true,
+
+		"jsx": "preserve",
+		"jsxImportSource": "vue",
+		"lib": ["es2023", "dom"],
+		"moduleDetection": "force",
+		"target": "es2023",
+
+		"noErrorTruncation": true,
+
+		"skipLibCheck": true
+	},
+	"vueCompilerOptions": {
+		"strictTemplates": true
+	}
+}

@@ -1,0 +1,19 @@
+FROM debian:13-slim
+
+RUN apt update \
+ && apt install -y --no-install-recommends ca-certificates curl xz-utils \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN curl https://nodejs.org/dist/v24.12.0/node-v24.12.0-linux-x64.tar.xz -o - | tar xJf - -C /usr/local --strip-components=1
+
+RUN corepack enable \
+ && npm i -g opencode-ai
+
+RUN useradd -m -u 1000 user
+
+RUN mkdir /projects && chown user /projects
+
+COPY ./dist /dist
+COPY ./dist/build-project.mjs /home/sshuser/.config/opencode/tool/build_project.js
+
+ENTRYPOINT ["node", "/dist/index.mjs"]
